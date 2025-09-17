@@ -204,15 +204,7 @@
 )
 
 ;; Update an existing plan (only contract owner)
-(define-public (update-plan
-    (plan-id uint)
-    (base-fee (optional uint))
-    (quota-limit (optional uint))
-    (overage-rate (optional uint))
-    (rollover-policy (optional uint))
-    (max-rollover-amount (optional uint))
-    (status (optional uint))
-)
+(define-public (update-plan (plan-id uint) (new-base-fee uint))
     (asserts! (is-contract-owner tx-sender) ERR-UNAUTHORIZED)
     (match (map-get? subscription-plans { plan-id: plan-id })
         plan-data
@@ -222,13 +214,13 @@
                     {
                         name: (get name plan-data),
                         description: (get description plan-data),
-                        base-fee: (default-to (get base-fee plan-data) base-fee),
-                        quota-limit: (default-to (get quota-limit plan-data) quota-limit),
-                        overage-rate: (default-to (get overage-rate plan-data) overage-rate),
+                        base-fee: new-base-fee,
+                        quota-limit: (get quota-limit plan-data),
+                        overage-rate: (get overage-rate plan-data),
                         billing-period: (get billing-period plan-data),
-                        rollover-policy: (default-to (get rollover-policy plan-data) rollover-policy),
-                        max-rollover-amount: (default-to (get max-rollover-amount plan-data) max-rollover-amount),
-                        status: (default-to (get status plan-data) status),
+                        rollover-policy: (get rollover-policy plan-data),
+                        max-rollover-amount: (get max-rollover-amount plan-data),
+                        status: (get status plan-data),
                         created-at: (get created-at plan-data),
                         updated-at: stacks-block-height
                     }
